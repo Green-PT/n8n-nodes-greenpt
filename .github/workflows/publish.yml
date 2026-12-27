@@ -4,10 +4,9 @@
 # n8n verifies only packages that GitHub Actions built with an npm provenance statement:
 # https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes
 #
-# npm sign-in: with a trusted publisher set for this package (repository
-# Green-PT/n8n-nodes-greenpt, workflow publish.yml, permission to stage), leave the
-# NPM_TOKEN secret unset. npm can only add a trusted publisher once the package exists,
-# so the first version needs NPM_TOKEN.
+# npm sign-in: this workflow is the package's trusted publisher on npm (repository
+# Green-PT/n8n-nodes-greenpt, workflow publish.yml, staging only), so there is no token.
+# Running it by hand tests that sign-in and the build without uploading anything.
 #
 # To release: bump the version in package.json and CHANGELOG.md, then push a tag with
 # the same version, for example 0.1.1.
@@ -18,6 +17,7 @@ on:
   push:
     tags:
       - '*.*.*'
+  workflow_dispatch:
 
 jobs:
   stage:
@@ -38,6 +38,7 @@ jobs:
           cache: 'npm'
 
       - name: Check that the tag matches the package version
+        if: github.event_name == 'push'
         run: test "$GITHUB_REF_NAME" = "$(node -p "require('./package.json').version")"
 
       - name: Install dependencies
@@ -49,11 +50,20 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Install an npm that can stage
+        run: npm install --global npm@^11.21.0
+
       - name: Stage
-        run: |
-          npm install --global npm@^11.21.0
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm stage publish --provenance --access public
+        if: github.event_name == 'push'
+        run: npm stage publish --provenance --access public
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_MODE: 'true'
+
+      - name: Test the npm sign-in without uploading
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -o pipefail
+          npm stage publish --dry-run --access public --loglevel verbose 2>&1 | tee stage.log
+          grep -q 'oidc Successfully retrieved and set token' stage.log
+        env:
           RELEASE_MODE: 'true'
