@@ -63,7 +63,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           set -o pipefail
-          npm stage publish --dry-run --access public --loglevel verbose 2>&1 | tee stage.log
+          npm version prerelease --preid test --no-git-tag-version
+          npm stage publish --dry-run --tag test --access public --loglevel verbose 2>&1 | tee stage.log
           grep -q 'oidc Successfully retrieved and set token' stage.log
         env:
           RELEASE_MODE: 'true'
