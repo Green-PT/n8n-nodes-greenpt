@@ -15,7 +15,7 @@ GreenPT is a sustainable AI platform that serves open-weight models through an O
 
 ## Installation
 
-1. In self-hosted n8n, open **Settings > Community Nodes** and select **Install**. This needs an owner or admin account.
+1. In self-hosted n8n, open **Settings > Community Nodes** and select **Install**. This needs an owner or admin account. If the page has no **Install** button, start n8n with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
 2. Enter `@greenpt/n8n-nodes-greenpt`, accept the risk notice and select **Install**.
 
 The [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) covers other setups, such as Docker with a queue.
