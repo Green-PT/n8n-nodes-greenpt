@@ -15,7 +15,10 @@ GreenPT is a sustainable AI platform that serves open-weight models through an O
 
 ## Installation
 
-Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation and install `@greenpt/n8n-nodes-greenpt`.
+1. In n8n, open **Settings > Community Nodes** and select **Install**.
+2. Enter `@greenpt/n8n-nodes-greenpt`, accept the risk notice and select **Install**.
+
+The [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) covers other setups, such as Docker with a queue.
 
 ## Nodes
 
@@ -65,14 +68,31 @@ Leave **Base URL** at `https://api.greenpt.ai/v1`, or set it to `https://api.us.
 
 ## Compatibility
 
-Tested with n8n 2.42.6.
+Tested with n8n 2.42.6 and 3.7.6.
 
 ## Usage
 
+### Chat model in an AI agent
+
+1. Add a **Chat Trigger** and an **AI Agent** node, and connect them.
+2. Click the agent's **Chat Model** input and choose **GreenPT Chat Model**.
+3. Select your **GreenPT API** credential and pick a model.
+4. Open the chat and send a message.
+
 The chat model calls GreenPT's Chat Completions endpoint, so tool calling works with the AI Agent node. You can also set any model with an expression, for example to pick a model per item.
+
+### Example workflows
+
+Copy the content of a file, paste it on the n8n canvas and select your credential in the GreenPT nodes.
+
+| File | What it shows |
+| --- | --- |
+| [ai-agent.json](https://github.com/Green-PT/n8n-nodes-greenpt/blob/main/examples/ai-agent.json) | A chat agent with memory, on a GreenPT chat model |
+| [document-search.json](https://github.com/Green-PT/n8n-nodes-greenpt/blob/main/examples/document-search.json) | Documents embedded in a vector store, then searched and reranked |
 
 ## Resources
 
 * [GreenPT documentation](https://docs.greenpt.ai)
+* [GreenPT in n8n](https://docs.greenpt.ai/automation/n8n)
 * [Model cards](https://docs.greenpt.ai/model-cards)
 * [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)

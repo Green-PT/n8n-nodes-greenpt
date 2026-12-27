@@ -31,7 +31,7 @@ export class LmChatGreenPt implements INodeType {
 			name: 'GreenPT Chat Model',
 		},
 		codex: {
-			categories: ['assistant'],
+			categories: ['AI'],
 			subcategories: {
 				AI: ['Language Models', 'Root Nodes'],
 				'Language Models': ['Chat Models (Recommended)'],
@@ -54,6 +54,7 @@ export class LmChatGreenPt implements INodeType {
 				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
+				required: true,
 				typeOptions: { loadOptionsMethod: 'getModels' },
 				default: 'glm-5.3',
 				description:

@@ -2,7 +2,10 @@
 	"node": "@greenpt/n8n-nodes-greenpt.rerankerGreenPt",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
-	"categories": ["Development"],
+	"categories": ["AI"],
+	"subcategories": {
+		"AI": ["Rerankers"]
+	},
 	"resources": {
 		"credentialDocumentation": [
 			{

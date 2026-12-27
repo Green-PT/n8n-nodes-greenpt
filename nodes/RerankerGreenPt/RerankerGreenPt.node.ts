@@ -34,7 +34,7 @@ export class RerankerGreenPt implements INodeType {
 			name: 'Reranker GreenPT',
 		},
 		codex: {
-			categories: ['assistant'],
+			categories: ['AI'],
 			subcategories: {
 				AI: ['Rerankers'],
 			},
@@ -56,6 +56,7 @@ export class RerankerGreenPt implements INodeType {
 				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
+				required: true,
 				typeOptions: { loadOptionsMethod: 'getModels' },
 				default: 'green-rerank',
 				description:
@@ -65,6 +66,7 @@ export class RerankerGreenPt implements INodeType {
 				displayName: 'Top N',
 				name: 'topN',
 				type: 'number',
+				required: true,
 				typeOptions: { minValue: 1 },
 				default: 3,
 				description: 'The maximum number of documents to return after reranking',

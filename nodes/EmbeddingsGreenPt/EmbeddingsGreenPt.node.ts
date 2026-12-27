@@ -30,7 +30,7 @@ export class EmbeddingsGreenPt implements INodeType {
 			name: 'Embeddings GreenPT',
 		},
 		codex: {
-			categories: ['assistant'],
+			categories: ['AI'],
 			subcategories: {
 				AI: ['Embeddings'],
 			},
@@ -52,6 +52,7 @@ export class EmbeddingsGreenPt implements INodeType {
 				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
+				required: true,
 				typeOptions: { loadOptionsMethod: 'getModels' },
 				default: 'green-embedding',
 				description:

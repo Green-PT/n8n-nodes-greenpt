@@ -66,6 +66,7 @@ export class GreenPt implements INodeType {
 				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
+				required: true,
 				typeOptions: { loadOptionsMethod: 'getEmbeddingModels' },
 				default: 'green-embedding',
 				description:
@@ -86,6 +87,7 @@ export class GreenPt implements INodeType {
 				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
+				required: true,
 				typeOptions: { loadOptionsMethod: 'getRerankModels' },
 				default: 'green-rerank',
 				description:
@@ -114,6 +116,7 @@ export class GreenPt implements INodeType {
 				displayName: 'Top N',
 				name: 'topN',
 				type: 'number',
+				required: true,
 				typeOptions: { minValue: 1 },
 				default: 3,
 				description: 'The maximum number of documents to return',
@@ -123,6 +126,7 @@ export class GreenPt implements INodeType {
 				displayName: 'Model Name or ID',
 				name: 'model',
 				type: 'options',
+				required: true,
 				typeOptions: { loadOptionsMethod: 'getSpeechModels' },
 				default: 'green-s',
 				description:
@@ -142,6 +146,7 @@ export class GreenPt implements INodeType {
 				displayName: 'Language',
 				name: 'language',
 				type: 'string',
+				required: true,
 				default: 'en',
 				description: 'Language code of the speech, for example en, nl, de or fr',
 				displayOptions: show('transcribe'),

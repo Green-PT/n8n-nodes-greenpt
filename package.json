@@ -1,6 +1,6 @@
 {
 	"name": "@greenpt/n8n-nodes-greenpt",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "GreenPT chat, embedding, reranking and speech-to-text models for n8n",
 	"license": "MIT",
 	"homepage": "https://docs.greenpt.ai/automation/n8n",
