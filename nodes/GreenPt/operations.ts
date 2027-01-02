@@ -25,7 +25,7 @@ type TranscribeOptions = {
 	smartFormat?: boolean;
 };
 
-async function request<T>(
+export async function request<T>(
 	ctx: IExecuteFunctions,
 	path: string,
 	options: Omit<Parameters<IExecuteFunctions['helpers']['httpRequest']>[0], 'url'>,
