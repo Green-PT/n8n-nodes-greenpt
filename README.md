@@ -1,6 +1,6 @@
 # @greenpt/n8n-nodes-greenpt
 
-This is an n8n community node package. It lets you use [GreenPT](https://greenpt.ai) chat, embedding, reranking and speech-to-text models in your n8n workflows, AI agents and chains.
+This is an n8n community node package. It lets you use [GreenPT](https://greenpt.ai) chat, embedding, reranking and speech-to-text models in your n8n workflows, AI agents and chains, and search the web and read pages and documents.
 
 GreenPT is a sustainable AI platform that serves open-weight models through an OpenAI-compatible API, hosted in Europe, with a US region available.
 
@@ -27,7 +27,7 @@ The [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/in
 | **GreenPT Chat Model** | Chat model sub-node | The **Chat Model** input of an AI Agent, Basic LLM Chain or other AI root node |
 | **Embeddings GreenPT** | Embeddings sub-node | The **Embedding** input of a vector store, to insert and to query documents |
 | **Reranker GreenPT** | Reranker sub-node | The **Reranker** input of a vector store with **Rerank Results** turned on |
-| **GreenPT** | Action node, also usable as an AI Agent tool | **Create Embedding**, **Rerank Documents** and **Transcribe Audio** |
+| **GreenPT** | Action node, also usable as an AI Agent tool | **Create Embedding**, **Rerank Documents**, **Transcribe Audio**, **Search**, **Read Page** and **Read** a document |
 
 Every model list loads live from the region set in your credential, so new GreenPT models appear without updating the package. The chat model list leaves out style variants (`-caveman`, `-honey`, `-ponytail` and their `-lite`/`-ultra` levels) and `-raw` models; select **Expression** and type the ID to use one.
 
@@ -52,11 +52,16 @@ Defaults to `green-rerank`. **Top N** sets how many documents the vector store r
 
 ### GreenPT
 
-| Operation | Input | Output |
-| --- | --- | --- |
-| Create Embedding | Text | `embedding`, `model`, `usage` |
-| Rerank Documents | Query, a JSON array of document texts, Top N | One item per document: `index`, `relevanceScore`, `document` |
-| Transcribe Audio | An audio file in a binary field, language code; options to identify speakers, punctuate and smart-format | `transcript`, `confidence`, `duration`, `words` |
+| Resource | Operation | Input | Output |
+| --- | --- | --- | --- |
+| Model | Create Embedding | Text | `embedding`, `model`, `usage` |
+| Model | Rerank Documents | Query, a JSON array of document texts, Top N | One item per document: `index`, `relevanceScore`, `document` |
+| Model | Transcribe Audio | An audio file in a binary field, language code; options to identify speakers, punctuate and smart-format | `transcript`, `confidence`, `duration`, `words` |
+| Web | Search | What to search for; options for the number of results, the language and reading the pages | One item per result: `title`, `link`, `content` |
+| Web | Read Page | The address of a page | `text` as Markdown, `title`, `description`, `language`, `url` |
+| Document | Read | A PDF, Word, Excel, PowerPoint, OpenDocument, CSV or HTML file or an image, in a binary field | `text` as Markdown, `fileName` |
+
+Reranking, transcribing, the web and documents need the EU region.
 
 ## Credentials
 
@@ -68,7 +73,7 @@ Leave **Base URL** at `https://api.greenpt.ai/v1`, or set it to `https://api.us.
 
 ## Compatibility
 
-Tested with n8n 2.42.6 and 3.7.6.
+Tested with n8n 2.42.6 and 3.7.6. The web and document operations are tested with n8n 2.50.24.
 
 ## Usage
 

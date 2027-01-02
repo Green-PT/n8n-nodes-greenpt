@@ -10,6 +10,7 @@ import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { loadModels } from '../catalogue';
 import { createEmbedding, rerankDocuments, transcribeAudio } from './operations';
+import { readDocument, readWebPage, searchWeb } from './webAndDocuments';
 
 const show = (operation: string) => ({ show: { operation: [operation] } });
 
@@ -21,7 +22,8 @@ export class GreenPt implements INodeType {
 		group: ['transform'],
 		version: [1],
 		subtitle: '={{$parameter["operation"]}}',
-		description: 'Create embeddings, rerank documents and transcribe audio with GreenPT',
+		description:
+			'Create embeddings, rerank documents, transcribe audio, search the web and read pages and documents with GreenPT',
 		defaults: {
 			name: 'GreenPT',
 		},
@@ -36,11 +38,25 @@ export class GreenPt implements INodeType {
 		],
 		properties: [
 			{
+				displayName: 'Resource',
+				name: 'resource',
+				type: 'options',
+				noDataExpression: true,
+				// Workflows from before this field existed have no value for it and need the three model operations.
+				default: 'model',
+				options: [
+					{ name: 'Document', value: 'document' },
+					{ name: 'Model', value: 'model' },
+					{ name: 'Web', value: 'web' },
+				],
+			},
+			{
 				displayName: 'Operation',
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
 				default: 'createEmbedding',
+				displayOptions: { show: { resource: ['model'] } },
 				options: [
 					{
 						name: 'Create Embedding',
@@ -59,6 +75,44 @@ export class GreenPt implements INodeType {
 						value: 'transcribe',
 						action: 'Transcribe audio',
 						description: 'Turn speech in an audio file into text',
+					},
+				],
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				default: 'searchWeb',
+				displayOptions: { show: { resource: ['web'] } },
+				options: [
+					{
+						name: 'Read Page',
+						value: 'readWebPage',
+						action: 'Read a web page',
+						description: 'Get the text of a page, without menus and ads',
+					},
+					{
+						name: 'Search',
+						value: 'searchWeb',
+						action: 'Search the web',
+						description: 'Find the results that fit a search best',
+					},
+				],
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				default: 'readDocument',
+				displayOptions: { show: { resource: ['document'] } },
+				options: [
+					{
+						name: 'Read',
+						value: 'readDocument',
+						action: 'Read a document',
+						description: 'Turn a PDF, scan, photo or Office file into text',
 					},
 				],
 			},
@@ -182,6 +236,70 @@ export class GreenPt implements INodeType {
 					},
 				],
 			},
+			{
+				displayName: 'Search For',
+				name: 'search',
+				type: 'string',
+				required: true,
+				default: '',
+				placeholder: 'e.g. new rules for wind farms in Europe',
+				description: 'What to search the web for',
+				displayOptions: show('searchWeb'),
+			},
+			{
+				displayName: 'Options',
+				name: 'searchOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: show('searchWeb'),
+				options: [
+					{
+						displayName: 'Language',
+						name: 'language',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. nl',
+						description: 'Code of the language or country to prefer, for example nl or de-DE',
+					},
+					{
+						displayName: 'Maximum Results',
+						name: 'maxResults',
+						type: 'number',
+						typeOptions: { minValue: 1, maxValue: 20 },
+						default: 5,
+						description: 'The maximum number of results to return, up to 20',
+					},
+					{
+						displayName: 'Read the Pages',
+						name: 'fullPages',
+						type: 'boolean',
+						default: false,
+						description:
+							'Whether to open the pages and return the parts that fit, which takes longer than the short descriptions',
+					},
+				],
+			},
+			{
+				displayName: 'URL',
+				name: 'pageUrl',
+				type: 'string',
+				required: true,
+				default: '',
+				placeholder: 'e.g. https://example.com/article',
+				description:
+					'The address of a page that anyone can open. Pages behind a login or a cookie screen can come back empty.',
+				displayOptions: show('readWebPage'),
+			},
+			{
+				displayName: 'Input Binary Field',
+				name: 'documentProperty',
+				type: 'string',
+				required: true,
+				default: 'data',
+				hint: 'The name of the input binary field containing the document',
+				displayOptions: show('readDocument'),
+			},
 		],
 	};
 
@@ -201,9 +319,14 @@ export class GreenPt implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const operation = this.getNodeParameter('operation', 0) as string;
-		const run = { createEmbedding, rerank: rerankDocuments, transcribe: transcribeAudio }[
-			operation
-		];
+		const run = {
+			createEmbedding,
+			readDocument,
+			readWebPage,
+			rerank: rerankDocuments,
+			searchWeb,
+			transcribe: transcribeAudio,
+		}[operation];
 		if (!run) {
 			throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`);
 		}
